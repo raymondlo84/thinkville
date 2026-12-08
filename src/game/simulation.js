@@ -39,6 +39,7 @@ export class Simulation {
     this.economy = createEconomy();
     this.quests = createQuestState();
     this.rumorTimer = 20;
+    this._lastRumor = null;
 
     const homes = this.rng.shuffle(HOME_IDS);
     this.villagers = VILLAGER_DEFS.map((def, i) =>
@@ -68,6 +69,9 @@ export class Simulation {
 
   _emitRumor(text) {
     if (!text) return;
+    // Avoid the same line twice in a row (templates are finite).
+    if (text === this._lastRumor) return;
+    this._lastRumor = text;
     this.bus.emit('rumor', { text, day: this.clock.day, time: this.clock.format() });
   }
 
@@ -107,7 +111,7 @@ export class Simulation {
     // Day rollover.
     this.bus.on('day', ({ day }) => {
       this._emitRumor(rumorForEvent(this.rng, 'day', {}, this.villagerNames()));
-      this.bus.emit('toast', { text: `Day ${day} dawns over Thinkville.` });
+      this.bus.emit('toast', { text: `Day ${day} begins over Thinkville.` });
     });
   }
 
