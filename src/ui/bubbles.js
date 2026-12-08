@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 
 const DPR = 2;
-const PX_PER_UNIT = 0.0115; // canvas px -> world units
+const PX_PER_UNIT = 0.016; // canvas px -> world units
 
 function wrapText(g, text, maxWidth) {
   const words = text.split(' ');
@@ -109,7 +109,7 @@ export function createBubbleLayer(scene) {
         }
         const scale = PX_PER_UNIT;
         item.sprite.scale.set(item.canvas.width * scale, item.canvas.height * scale, 1);
-        item.sprite.position.set(v.x, 2.62, v.z);
+        item.sprite.position.set(v.x, 2.95, v.z);
         // Fade out over the last game-minute of the bubble's life.
         item.sprite.material.opacity = Math.min(1, v.bubbleT);
         item.sprite.visible = true;
