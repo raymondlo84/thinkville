@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thinkyville 3D</title>
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Capture errors before the bundle loads so bot tests can assert on them.
+  window.__TV_ERRORS = [];
+  function __tvReportError(msg) {
+    window.__TV_ERRORS.push(String(msg));
+    const overlay = document.getElementById('errorOverlay');
+    if (overlay) {
+      overlay.hidden = false;
+      document.getElementById('errorText').textContent = window.__TV_ERRORS.join('\n');
+    }
+  }
+  window.addEventListener('error', (e) => __tvReportError(e.message || e.error));
+  window.addEventListener('unhandledrejection', (e) => __tvReportError(e.reason));
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <div id="loading">
+    <div class="loading-title">THINKVILLE</div>
+    <div class="loading-sub">waking the villagers…</div>
+  </div>
+
+  <div id="errorOverlay" hidden>
+    <div class="error-box">
+      <h2>Something broke</h2>
+      <pre id="errorText"></pre>
+    </div>
+  </div>
+
+  <header id="topLeft" class="panel">
+    <span class="title">THINKVILLE</span>
+    <span class="live">LIVE</span>
+    <span class="daytime">
+      <span id="dayLabel">Day 1</span>
+      <span id="clockLabel">06:43</span>
+    </span>
+  </header>
+
+  <div id="topRight" class="panel">
+    <div class="row"><span class="lbl">GOLD</span><span class="val gold" id="goldLabel">20</span></div>
+    <div class="row"><span class="lbl">VILLAGERS</span><span class="val" id="popLabel">10</span></div>
+    <div class="row"><span class="lbl">PERF</span><span class="val dim" id="fpsLabel">— fps</span></div>
+  </div>
+
+  <aside id="rumorPanel" class="panel">
+    <div class="tag">TOWN RUMORS</div>
+    <ul id="rumorList">
+      <li class="empty">It’s quiet… too quiet.</li>
+    </ul>
+  </aside>
+
+  <aside id="inspector" class="panel" hidden>
+    <button id="inspClose" class="close-x" aria-label="Close">×</button>
+    <h2 id="inspName">Villager</h2>
+    <div id="inspJob" class="prof"></div>
+    <div id="inspThought" class="thought"></div>
+    <div class="lbl">NEEDS</div>
+    <div id="inspNeeds"></div>
+    <div class="lbl">CURRENT PLAN</div>
+    <div id="inspPlan" class="plan"></div>
+    <div class="lbl">HOME &amp; WORK</div>
+    <div id="inspPlace" class="place"></div>
+    <div class="lbl">MEMORIES</div>
+    <div id="inspMemories" class="memories"></div>
+    <div class="actions">
+      <button id="btnGreet">👋 Say hi</button>
+    </div>
+  </aside>
+
+  <aside id="questPanel" class="panel" hidden>
+    <div class="q-head" id="questTitle">Quest</div>
+    <div class="q-sub" id="questBlurb"></div>
+    <div class="tasks" id="questTasks"></div>
+    <div class="q-foot" id="questFoot"></div>
+  </aside>
+
+  <nav id="bottomBar" class="panel">
+    <div class="grp">
+      <button data-speed="0" title="Pause (Space)">⏸</button>
+      <button data-speed="1" title="Normal speed (1)">1×</button>
+      <button data-speed="2" title="Fast (2)">2×</button>
+      <button data-speed="4" title="Very fast (3)">4×</button>
+    </div>
+    <div class="divider"></div>
+    <button id="btnQuests">📜 Quests</button>
+    <button id="btnParty">🎉 Party <small>10g</small></button>
+    <button id="btnCam">🎥 Camera</button>
+    <button id="btnHelp" title="Help">?</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <div id="helpModal" hidden>
+    <div class="help-box panel">
+      <h2>Welcome to Thinkville</h2>
+      <p>A tiny 3D village where ten villagers live, work, gossip and think. You are the invisible, benevolent mayor.</p>
+      <ul>
+        <li><b>Drag</b> to orbit · <b>scroll</b> to zoom · <b>right-drag</b> to pan</li>
+        <li><b>Click a villager</b> to inspect their needs, thoughts and memories</li>
+        <li><b>Say hi</b> to cheer someone up</li>
+        <li><b>Party</b> (10 gold) boosts everyone’s mood — and the quest log</li>
+        <li><b>Space</b> pauses · <b>1/2/3</b> set speed · <b>Esc</b> closes panels</li>
+        <li>Follow the <b>📜 Quests</b> to earn gold from town projects</li>
+      </ul>
+      <button id="helpClose">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script src="dist/game.js"></script>
+</body>
+</html>
