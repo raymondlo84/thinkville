@@ -104,20 +104,20 @@ function makeCafe(poi, nightMats) {
   roof.castShadow = true;
   g.add(roof);
 
-  // Awning over the front
-  const awning = box(6.4, 0.14, 1.9, std(0xe23b3b), 0, 2.75, 4.2);
-  awning.rotation.x = 0.28;
+  // Awning mounted high under the roof eave so it never crosses the sign.
+  const awning = box(6.4, 0.14, 1.8, std(0xe23b3b), 0, 3.4, 4.3);
+  awning.rotation.x = 0.25;
   g.add(awning);
-  g.add(cyl(0.07, 0.07, 2.7, 8, std(0x6e5a44), -3.0, 1.35, 5.0));
-  g.add(cyl(0.07, 0.07, 2.7, 8, std(0x6e5a44), 3.0, 1.35, 5.0));
+  g.add(cyl(0.07, 0.07, 3.2, 8, std(0x6e5a44), -3.0, 1.6, 5.0));
+  g.add(cyl(0.07, 0.07, 3.2, 8, std(0x6e5a44), 3.0, 1.6, 5.0));
 
   g.add(box(1.5, 2.3, 0.14, std(0x5a3d2b), 0, 1.15, 3.52)); // door
   const wm = windowMat(nightMats);
   g.add(box(2.7, 1.7, 0.1, wm, -3.0, 1.9, 3.52));
   g.add(box(2.7, 1.7, 0.1, wm, 3.0, 1.9, 3.52));
 
-  const sign = makeSign('THE DAILY GRIND', 4.6, 1.0, '#7c2d24', '#f7e8c8');
-  sign.position.set(0, 3.35, 3.62);
+  const sign = makeSign('THE DAILY GRIND', 4.6, 0.9, '#7c2d24', '#f7e8c8');
+  sign.position.set(0, 2.75, 3.56);
   g.add(sign);
 
   g.add(box(0.8, 2.0, 0.8, std(0x8a8378), -3.2, 5.0, -1.6)); // chimney
@@ -308,8 +308,8 @@ export function buildTown(scene, rng) {
     }
   }
 
-  // Street lamps around the plaza
-  const lampAngles = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
+  // Street lamps around the plaza (rotated 22.5° so none crowd the fountain)
+  const lampAngles = [0, 1, 2, 3].map((i) => (3 * Math.PI) / 8 + (i * Math.PI) / 2);
   for (const a of lampAngles) {
     town.add(makeLamp(Math.cos(a) * 10.5, Math.sin(a) * 10.5, nightMats));
   }

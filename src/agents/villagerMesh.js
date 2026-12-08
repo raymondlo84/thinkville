@@ -33,7 +33,7 @@ function nameSprite(name) {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: tex, transparent: true, depthWrite: false, depthTest: false,
   }));
-  sprite.scale.set(1.7, 0.425, 1);
+  sprite.scale.set(2.2, 0.55, 1);
   sprite.renderOrder = 20;
   return sprite;
 }
@@ -62,12 +62,22 @@ export function createVillagerMeshes(scene, villagers) {
     group.add(torso);
 
     const armGeo = new THREE.BoxGeometry(0.14, 0.5, 0.16);
+    // Slightly darker than the torso + set outward in an A-pose + skin hands,
+    // so arms read as separate limbs instead of merging into the body.
+    const armMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(v.shirt).multiplyScalar(0.72), roughness: 0.85,
+    });
+    const handGeo = new THREE.BoxGeometry(0.13, 0.13, 0.16);
     const armL = new THREE.Group();
-    armL.position.set(-0.34, 1.1, 0);
-    armL.add(part(armGeo, shirtMat, 0, -0.24, 0));
+    armL.position.set(-0.36, 1.1, 0);
+    armL.rotation.z = -0.14;
+    armL.add(part(armGeo, armMat, 0, -0.24, 0));
+    armL.add(part(handGeo, skinMat, 0, -0.52, 0));
     const armR = new THREE.Group();
-    armR.position.set(0.34, 1.1, 0);
-    armR.add(part(armGeo, shirtMat, 0, -0.24, 0));
+    armR.position.set(0.36, 1.1, 0);
+    armR.rotation.z = 0.14;
+    armR.add(part(armGeo, armMat, 0, -0.24, 0));
+    armR.add(part(handGeo, skinMat, 0, -0.52, 0));
     group.add(armL, armR);
 
     group.add(part(new THREE.SphereGeometry(0.25, 16, 12), skinMat, 0, 1.42, 0));
@@ -85,11 +95,11 @@ export function createVillagerMeshes(scene, villagers) {
 
     // Selection ring (hidden until selected)
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.45, 0.62, 28),
+      new THREE.RingGeometry(0.55, 0.8, 32),
       new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.06;
+    ring.position.y = 0.13; // above path/pad tops (0.095) so it never hides
     ring.visible = false;
     group.add(ring);
 
@@ -140,7 +150,7 @@ export function createVillagerMeshes(scene, villagers) {
       }
 
       if (e.ring.visible) {
-        e.ring.material.opacity = 0.65 + Math.sin(tReal * 4) * 0.25;
+        e.ring.material.opacity = 0.75 + Math.sin(tReal * 4) * 0.25;
       }
     }
   }

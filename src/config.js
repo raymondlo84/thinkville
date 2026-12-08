@@ -48,7 +48,6 @@ export const CONFIG = Object.freeze({
   render: Object.freeze({
     maxPixelRatio: 2,
     shadowMapSize: 2048,
-    fogNear: 70,
-    fogFar: 190,
+    fogDensity: 0.0065, // exponential fog: gradual haze, no flat saturating band
   }),
 });

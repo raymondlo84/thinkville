@@ -39,6 +39,16 @@ export function buildTerrain(scene, rng) {
   ground.receiveShadow = true;
   group.add(ground);
 
+  // Far ground skirt: a huge plane under everything so the finite world
+  // edge never shows against the sky (fog blends it into the horizon).
+  const skirt = new THREE.Mesh(
+    new THREE.PlaneGeometry(900, 900),
+    new THREE.MeshStandardMaterial({ color: 0x5d9447, roughness: 1, metalness: 0 }),
+  );
+  skirt.rotation.x = -Math.PI / 2;
+  skirt.position.y = -0.08;
+  group.add(skirt);
+
   // Plaza disc + rim
   const plaza = new THREE.Mesh(
     new THREE.CircleGeometry(13, 56),
@@ -58,14 +68,19 @@ export function buildTerrain(scene, rng) {
   rim.receiveShadow = true;
   group.add(rim);
 
-  // Paths from plaza to each spot
+  // Paths start at the plaza rim (not the centre) so no two path boxes
+  // overlap — overlapping coplanar tops used to z-fight near the middle.
   const pathMat = new THREE.MeshStandardMaterial({ color: 0xc4ae83, roughness: 0.95 });
+  const PLAZA_RIM = 12.6;
   for (const p of PATHS) {
-    const dx = p.to.x - p.from.x;
-    const dz = p.to.z - p.from.z;
+    const d0 = Math.hypot(p.to.x, p.to.z) || 1;
+    const sx = (p.to.x / d0) * PLAZA_RIM;
+    const sz = (p.to.z / d0) * PLAZA_RIM;
+    const dx = p.to.x - sx;
+    const dz = p.to.z - sz;
     const len = Math.hypot(dx, dz);
-    const path = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, len), pathMat);
-    path.position.set((p.from.x + p.to.x) / 2, 0.03, (p.from.z + p.to.z) / 2);
+    const path = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, len), pathMat);
+    path.position.set(sx + dx / 2, 0.05, sz + dz / 2);
     path.rotation.y = Math.atan2(dx, dz);
     path.receiveShadow = true;
     group.add(path);
@@ -77,7 +92,7 @@ export function buildTerrain(scene, rng) {
     if (poi.id === 'plaza') continue;
     const pad = new THREE.Mesh(new THREE.CircleGeometry(2.1, 24), padMat);
     pad.rotation.x = -Math.PI / 2;
-    pad.position.set(poi.spot.x, 0.045, poi.spot.z);
+    pad.position.set(poi.spot.x, 0.095, poi.spot.z);
     pad.receiveShadow = true;
     group.add(pad);
   }

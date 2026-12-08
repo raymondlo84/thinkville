@@ -26,6 +26,10 @@ const SKY_FRAG = /* glsl */ `
     float t = pow(h, 0.55);
     vec3 col = mix(uHorizon, uTop, t);
     gl_FragColor = vec4(col, 1.0);
+    // Match the standard material pipeline (tone mapping + output colour
+    // space) so the sky and the fog-blended ground meet seamlessly.
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }
 `;
 
@@ -40,7 +44,7 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(0xbcd7ea, CONFIG.render.fogNear, CONFIG.render.fogFar);
+    this.scene.fog = new THREE.FogExp2(0xbcd7ea, CONFIG.render.fogDensity);
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 600);
     this.camera.position.set(30, 26, 40);
@@ -82,7 +86,7 @@ export class Stage {
     this.sun.shadow.camera.near = 20;
     this.sun.shadow.camera.far = 400;
     this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.normalBias = 0.03;
+    this.sun.shadow.normalBias = 0.05;
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
 
@@ -109,7 +113,7 @@ export class Stage {
 
   _buildStars(seed) {
     const rng = new RNG(seed ^ 0x5eed);
-    const N = 520;
+    const N = 760;
     const pos = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       // random direction, upper hemisphere bias
@@ -124,7 +128,7 @@ export class Stage {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.starMat = new THREE.PointsMaterial({
-      color: 0xf5f2ff, size: 1.9, sizeAttenuation: false,
+      color: 0xf5f2ff, size: 2.5, sizeAttenuation: false,
       transparent: true, opacity: 0, depthWrite: false, fog: false,
     });
     this.stars = new THREE.Points(geo, this.starMat);
@@ -145,7 +149,13 @@ export class Stage {
 
   _buildClouds(seed) {
     const rng = new RNG(seed ^ 0xc10d5);
-    this.cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, fog: false });
+    this.cloudMat = new THREE.MeshLambertMaterial({
+      color: 0xffffff,
+      fog: false,
+      // A whisper of emissive so night clouds read as dark blue-grey
+      // silhouettes instead of pure-black blobs.
+      emissive: 0x151b28,
+    });
     this.clouds = new THREE.Group();
     this.cloudData = [];
     const puff = new THREE.SphereGeometry(1, 10, 8);
@@ -184,8 +194,8 @@ export class Stage {
     const env = sampleDayNight(hour);
     const nf = nightFactor(clock.sunAltitude);
 
-    this.skyMat.uniforms.uTop.value.setRGB(...env.top);
-    this.skyMat.uniforms.uHorizon.value.setRGB(...env.horizon);
+    this.skyMat.uniforms.uTop.value.setRGB(...env.top, THREE.SRGBColorSpace);
+    this.skyMat.uniforms.uHorizon.value.setRGB(...env.horizon, THREE.SRGBColorSpace);
 
     this.hemi.intensity = env.hemiI;
     this.hemi.color.setRGB(
@@ -199,7 +209,7 @@ export class Stage {
     const sy = Math.sin(a) * R;
     const sz = R * 0.35;
     this.sun.position.set(sx, sy, sz);
-    this.sun.intensity = Math.max(0, env.sunI) * Math.max(0.05, Math.min(1, clock.sunAltitude * 3 + 0.35));
+    this.sun.intensity = Math.max(0, env.sunI) * Math.max(0.05, Math.min(1, clock.sunAltitude * 2.2 + 0.55));
     this.sun.color.setRGB(...env.sun);
 
     this.moon.position.set(-sx, -sy, -sz);
@@ -212,7 +222,14 @@ export class Stage {
 
     this.starMat.opacity = env.star;
 
-    this.scene.fog.color.setRGB(...env.fog);
+    // Fog mostly matches the horizon colour so the far ground melts into
+    // the sky without a hard band at dusk/dawn.
+    const fogMix = [
+      env.fog[0] * 0.15 + env.horizon[0] * 0.85,
+      env.fog[1] * 0.15 + env.horizon[1] * 0.85,
+      env.fog[2] * 0.15 + env.horizon[2] * 0.85,
+    ];
+    this.scene.fog.color.setRGB(...fogMix, THREE.SRGBColorSpace);
     this.renderer.setClearColor(new THREE.Color(...env.horizon));
 
     // Clouds tint with the sky.

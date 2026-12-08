@@ -23,10 +23,14 @@ const WATER_FRAG = /* glsl */ `
   uniform float uTime;
   varying vec3 vPos;
   void main() {
-    float w = sin(vPos.x * 3.1 + uTime * 2.0) * cos(vPos.z * 2.7 - uTime * 1.6);
-    vec3 col = mix(uDeep, uShallow, 0.5 + 0.5 * w);
-    float sparkle = pow(max(0.0, sin(vPos.x * 9.0 + uTime * 3.0) * sin(vPos.z * 8.0 - uTime * 2.4)), 12.0);
-    col += sparkle * 0.45;
+    // Smooth overlapping waves — no high-frequency dot patterns.
+    float w1 = sin(vPos.x * 2.3 + uTime * 1.7);
+    float w2 = cos(vPos.z * 1.9 - uTime * 1.3);
+    float w = (w1 + w2) * 0.5;
+    vec3 col = mix(uDeep, uShallow, 0.5 + 0.45 * w);
+    // One broad, soft moving sheen instead of sparkles.
+    float band = smoothstep(0.72, 1.0, sin(vPos.x * 0.8 + vPos.z * 0.6 + uTime * 0.9));
+    col += band * 0.10;
     gl_FragColor = vec4(col, 0.93);
   }
 `;
@@ -203,8 +207,8 @@ function buildPond(scene, pond) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
-      uDeep: { value: new THREE.Color(0x1d4e5e) },
-      uShallow: { value: new THREE.Color(0x3f8f8a) },
+      uDeep: { value: new THREE.Color(0x2a6272) },
+      uShallow: { value: new THREE.Color(0x4fa39c) },
     },
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
@@ -227,7 +231,7 @@ function buildPond(scene, pond) {
 }
 
 function buildFountainJet(scene, origin) {
-  const N = 130;
+  const N = 220;
   const pos = new Float32Array(N * 3);
   const phase = new Float32Array(N);
   const angle = new Float32Array(N);
@@ -238,8 +242,8 @@ function buildFountainJet(scene, origin) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({
-    color: 0xd6ecff, size: 0.13, map: softCircleTexture(),
-    transparent: true, opacity: 0.9, depthWrite: false,
+    color: 0xd6ecff, size: 0.14, map: softCircleTexture(),
+    transparent: true, opacity: 0.95, depthWrite: false,
   });
   const points = new THREE.Points(geo, mat);
   points.frustumCulled = false;
@@ -249,7 +253,7 @@ function buildFountainJet(scene, origin) {
     for (let i = 0; i < N; i++) {
       const p = (tReal * 0.85 + phase[i]) % 1;
       const y = origin.y + 4.7 * p - 6.0 * p * p;
-      const r = 0.12 + 0.95 * p;
+      const r = 0.05 + 0.55 * p; // tight column that flares gently
       const a = angle[i] + p * 0.8;
       pos[i * 3] = origin.x + Math.cos(a) * r;
       pos[i * 3 + 1] = Math.max(0.5, y);
