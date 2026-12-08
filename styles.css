@@ -12,6 +12,11 @@
 
 * { box-sizing: border-box; }
 
+/* The hidden attribute must always win over component display rules
+   (ID selectors like #helpModal { display:flex } would otherwise
+   override the UA [hidden] rule and render "hidden" overlays). */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -112,7 +117,7 @@ html, body {
   width: 320px;
   max-height: 36vh;
   overflow-y: auto;
-  padding: 10px 13px;
+  padding: 10px 13px 14px;
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -130,10 +135,10 @@ html, body {
 
 /* ---------- inspector ---------- */
 #inspector {
-  top: 84px;
+  top: 112px; /* clears the top-right stats panel */
   right: 14px;
   width: 320px;
-  max-height: calc(100% - 180px);
+  max-height: calc(100% - 200px);
   overflow-y: auto;
   padding: 14px 16px;
   font-size: 12px;
