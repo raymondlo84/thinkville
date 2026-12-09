@@ -8,6 +8,40 @@ Ten villagers live, work, gossip, nap and think in a stylized low-poly
 town. You are the invisible, benevolent mayor: orbit the camera, inspect
 villagers, say hi, throw parties, and complete town projects for gold.
 
+## Gallery
+
+![Orbit the camera around the village](assets/gifs/orbit.gif)
+
+A full day passes — dawn, noon, sunset, stars and lit windows:
+
+![Day/night cycle](assets/gifs/daynight.gif)
+
+Villagers walk, work, nap and gossip on their own:
+
+![Villager life at 4x speed](assets/gifs/life.gif)
+
+Throw a party (−10 gold) for confetti and a mood boost:
+
+![Party confetti](assets/gifs/party.gif)
+
+### Screenshots
+
+| Day | Night |
+|---|---|
+| ![Hero day](assets/screenshots/01-hero-day.png) | ![Hero night](assets/screenshots/02-hero-night.png) |
+
+| Inspector: needs, thoughts, plan, memories | Say hi: mood + thought bubble |
+|---|---|
+| ![Inspector](assets/screenshots/03-inspector.png) | ![Greet bubble](assets/screenshots/04-greet-bubble.png) |
+
+| Town projects for gold | Living rumor feed |
+|---|---|
+| ![Quests](assets/screenshots/05-quests.png) | ![Rumors](assets/screenshots/06-rumors.png) |
+
+| Close-up | Party time | Help |
+|---|---|---|
+| ![Closeup](assets/screenshots/08-closeup.png) | ![Party](assets/screenshots/09-party.png) | ![Help](assets/screenshots/07-help.png) |
+
 ## Run it
 
 Open `index.html` in any modern browser — the bundle in `dist/` is
